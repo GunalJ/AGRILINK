@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Databases & local fallback logs
+*.db
+*.sqlite
+*.sqlite3
+iot/*.jsonl
+
+# ML artifacts & large generated data (keep .gitkeep / small sample metadata)
+ml/artifacts/*.joblib
+ml/artifacts/*.json
+ml/artifacts/*.png
+data/raw/*.csv
+data/processed/*.csv
+data/processed/*.parquet
+
+# Node / Frontend / Hardhat
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+blockchain/node_modules/
+blockchain/cache/
+blockchain/artifacts/
+blockchain/deployments/*.json
+
+# Logs & OS
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,44 @@
+name: AgriLink CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-ml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run ETL & ML Training
+        run: |
+          python -m ml.data_pipeline --offline
+          python -m ml.feature_engineering
+          python -m ml.train_price_model
+          python -m ml.train_demand_model
+          python -m ml.train_spoilage_model
+          python -m ml.train_credit_model
+          python -m ml.evaluate_models
+      - name: Run Pytest Suite
+        run: pytest -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install and build React TypeScript app
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build

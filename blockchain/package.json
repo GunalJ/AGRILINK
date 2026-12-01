@@ -1,0 +1,16 @@
+{
+  "name": "agrilink-blockchain",
+  "version": "1.0.0",
+  "description": "AgriLink Hardhat smart contracts for produce traceability",
+  "scripts": {
+    "compile": "hardhat compile",
+    "node": "hardhat node",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.6",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.15"
+  }
+}

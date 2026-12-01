@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-01",
+  "weather_sources": {
+    "open_meteo_archive": 2695,
+    "open_meteo_forecast": 35
+  },
+  "weather_rows": 2730,
+  "market_quality": {
+    "initial_rows": 16230,
+    "final_rows": 16230,
+    "duplicates_removed": 0,
+    "null_cells_remaining": 0,
+    "date_min": "2025-06-09",
+    "date_max": "2026-12-01",
+    "crops": [
+      "Banana",
+      "Grapes",
+      "Onion",
+      "Potato",
+      "Tomato"
+    ],
+    "mandis": [
+      "Lasalgaon APMC",
+      "Mumbai Vashi APMC",
+      "Nagpur Kalamna APMC",
+      "Nashik APMC",
+      "Pune APMC",
+      "Satara APMC"
+    ]
+  },
+  "iot_rows": 6000,
+  "iot_anomaly_rate": 0.3462,
+  "loan_rows": 3600,
+  "loan_default_rate": 0.4322
+}

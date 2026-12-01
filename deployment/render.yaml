@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: agrilink-backend
+    env: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt && python -m ml.data_pipeline --offline && python -m ml.feature_engineering && python -m ml.train_price_model && python -m ml.train_demand_model && python -m ml.train_spoilage_model && python -m ml.train_credit_model && python -m ml.evaluate_models
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: agrilink-db
+          property: connectionString
+
+  - type: web
+    name: agrilink-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://agrilink-backend.onrender.com/api/v1
+
+databases:
+  - name: agrilink-db
+    databaseName: agrilink
+    user: agrilink

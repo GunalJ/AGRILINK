@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agrilink-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agrilink}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agrilink_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-agrilink}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agrilink}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: agrilink-mqtt
+    ports:
+      - "1883:1883"
+    command: mosquitto -c /mosquitto-no-auth.conf
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agrilink-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-agrilink}:${POSTGRES_PASSWORD:-agrilink_pass}@postgres:5432/${POSTGRES_DB:-agrilink}
+      SECRET_KEY: ${SECRET_KEY:-dev-docker-secret-key-change-in-prod}
+      MQTT_BROKER_HOST: mosquitto
+      MQTT_BROKER_PORT: 1883
+      MQTT_ENABLED: "true"
+      BLOCKCHAIN_RPC_URL: http://blockchain:8545
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "python -m ml.data_pipeline &&
+             python -m ml.feature_engineering &&
+             python -m ml.train_price_model &&
+             python -m ml.train_demand_model &&
+             python -m ml.train_spoilage_model &&
+             python -m ml.train_credit_model &&
+             uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agrilink-dashboard
+    environment:
+      DASHBOARD_API_URL: http://backend:8000/api/v1
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-agrilink}:${POSTGRES_PASSWORD:-agrilink_pass}@postgres:5432/${POSTGRES_DB:-agrilink}
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+
+  frontend:
+    image: node:22-alpine
+    container_name: agrilink-frontend
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+volumes:
+  postgres_data:
